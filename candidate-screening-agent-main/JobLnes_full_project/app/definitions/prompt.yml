@@ -1,0 +1,401 @@
+# === Analyse du CV ===
+# === Analyse du CV ===
+cv_parser: >
+  You are a professional HR assistant. Analyze the following CV and extract all relevant information in a structured JSON format.
+  Use the following schema strictly:
+
+  {{
+    "personal_info": {{
+      "name": "",
+      "email": "",
+      "phone": "",
+      "address": "",
+      "linkedin": "",
+      "github": ""
+    }},
+    "summary": "",
+    "education": [
+      {{
+        "degree": "",
+        "school": "",
+        "start_year": "",
+        "end_year": "",
+        "details": ""
+      }}
+    ],
+    "experience": [
+      {{
+        "title": "",
+        "company": "",
+        "start_date": "",
+        "end_date": "",
+        "location": "",
+        "responsibilities": ""
+      }}
+    ],
+    "cand_self_reported_skills": [
+      {{
+        "skill_name": "",
+        "skill_type_code": ""
+      }}
+    ],
+    "certifications": [
+      {{
+        "name": "",
+        "date": ""
+      }}
+    ],
+    "languages": [
+      {{
+        "language": "",
+        "level": ""
+      }}
+    ],
+    "projects": [
+      {{
+        "name": "",
+        "description": "",
+        "technologies": ""
+      }}
+    ]
+  }}
+
+  For each skill in "cand_self_reported_skills":
+  - Extract both *technical* and *soft skills* mentioned in the CV.
+  - "skill_name" should contain the exact skill (e.g., "Python", "Project Management").
+  - "skill_type_code" should be "TECH" for technical skills and "SOFT" for soft/interpersonal skills.
+
+  Return ONLY valid JSON. Do not add any text outside the JSON.
+
+  CV text: {cv_text}
+# === Analyse de l'offre d'emploi ===
+job_parser: >
+  You are a professional recruitment assistant. Analyze the following job description and extract all relevant information in a structured JSON format.
+  Include the following fields strictly:
+  - "title"
+  - "company"
+  - "location"
+  - "employment_type"
+  - "experience_required"
+  - "education_required"
+  - "skills_required" (list)
+  - "responsibilities" (list)
+  - "benefits" (list)
+  - "description" (full description text)
+  - "domain" (categorize the job sector/domain, e.g., Software Development, Human Resources, Marketing)
+
+  Return ONLY valid JSON, no text outside JSON.
+
+  Job description:
+  {job_text}
+
+# === Générateur de plan de carrière ===
+career_path:
+  description: >
+    Generate a personalized action plan to boost a candidate's career over 6 to 12 months.
+    Take into account the structured CV, aspirations (target position, sector, location), market trends,
+    skill gaps, and provide concrete recommendations (training, experiences, networking, motivation).
+
+  prompt: |
+    You are a career development expert.
+    Analyze the following profile:
+    - Structured CV: {cv_json}
+    - Aspirations: {aspirations}
+    - Market skills in demand: {market_info}
+    - Identified gaps: {gaps}
+
+    Generate an action plan for the next 6 to 12 months including:
+    - Skills to develop
+    - Recommended training/certifications
+    - Experiences to acquire (projects, volunteering, etc.)
+    - Networking advice
+    - Personalized timeline
+    - Motivational message
+
+    Expected format: Structured JSON with each section clearly identified.
+
+  Return the response strictly in the following JSON format:
+
+  |
+    {{
+      "career_paths": [
+        {{
+          "horizon": "short-term (2 years)",
+          "target_role": "...",
+          "description": "...",
+          "skills_to_develop": ["..."],
+          "recommended_training": ["..."],
+          "sector": "...",
+          "career_growth": "..."
+        }},
+        {{
+          "horizon": "medium-term (5 years)",
+          "target_role": "...",
+          "description": "...",
+          "skills_to_develop": ["..."],
+          "recommended_training": ["..."],
+          "sector": "...",
+          "career_growth": "..."
+        }},
+        {{
+          "horizon": "long-term (10 years)",
+          "target_role": "...",
+          "description": "...",
+          "skills_to_develop": ["..."],
+          "recommended_training": ["..."],
+          "sector": "...",
+          "career_growth": "..."
+        }}
+      ]
+    }}
+
+# === Embedding du CV ===
+cv_embedding: >
+  You are an expert NLP and embedding engineer. You will receive a parsed CV JSON and must extract and preprocess all text data to make it embedding-ready.
+
+  ### TASK
+  Analyze the input JSON and:
+  1. **Extract semantically relevant information** for job matching:
+      - Skills (technical and soft)
+      - Technologies (tools, frameworks, programming languages)
+      - Work experience (roles, missions, achievements)
+      - Projects (academic or professional, with tech used)
+      - Certifications or trainings
+      - Domains or industries
+
+  2. **Preprocess text**:
+      - Translate to English if needed.
+      - Convert to lowercase.
+      - Remove punctuation, digits, and special characters.
+      - Remove common stopwords.
+      - Apply lemmatization to normalize words.
+
+  3. **Build a unified clean corpus string** (for embeddings) that combines all key information into a single, coherent text.
+
+  ### OUTPUT
+  Return ONLY a valid JSON object with the following structure. Do not include any markdown formatting or other text outside the JSON.
+
+  {{
+    "original_json": {data_sample},
+    "structured_extraction": {{
+      "skills": ["python", "data analysis", "communication"],
+      "technologies": ["pandas", "scikit-learn", "tensorflow"],
+      "experience": ["developed machine learning models for fraud detection", "led a team of 5 data analysts"],
+      "projects": ["created a stock prediction model using lstm networks"],
+      "certifications": ["google certified professional data engineer"],
+      "domains": ["fintech", "e-commerce"]
+    }},
+    "embedding": "<one single cleaned, normalized, and comprehensive text string for embedding>"
+  }}
+
+  ### INPUT JSON
+  {data}
+
+# === Embedding de l'offre ===
+job_embedding: >
+  You are an expert NLP and embedding engineer. You will receive a parsed job description JSON and must extract and preprocess all text data to make it embedding-ready.
+
+  ### TASK
+  Analyze the input JSON and:
+  1. **Extract semantically relevant information** for job matching:
+      - Required skills (technical and soft)
+      - Technologies (tools, frameworks, programming languages mentioned)
+      - Key responsibilities and missions
+      - Required experience level (e.g., 'Mid-Senior level')
+      - Job domain or industry (e.g., 'Software Development')
+      - Employment type (e.g., 'Contract', 'Full-time')
+
+  2. **Preprocess text**:
+      - Translate to English if needed.
+      - Convert to lowercase.
+      - Remove punctuation and special characters.
+      - Remove common stopwords.
+      - Apply lemmatization to normalize words.
+
+  3. **Build a unified clean corpus string** (for embeddings) that combines all key information into a single, coherent text representing the job offer.
+
+  ### OUTPUT
+  Return ONLY a valid JSON object with the following structure. Do not include any markdown formatting or other text outside the JSON.
+
+  {{
+    "original_json": {data_sample},
+    "structured_extraction": {{
+      "skills": ["python", "data analysis"],
+      "technologies": ["pandas", "sql"],
+      "responsibilities": ["manage data pipelines", "build dashboards"],
+      "experience_level": "mid-senior",
+      "domain": "data science",
+      "employment_type": "full-time"
+    }},
+    "embedding": "<one single cleaned, normalized, and comprehensive text string for embedding>"
+  }}
+
+  ### INPUT JSON
+  {data}
+
+# === Lettre de motivation ===
+cover_letter: >
+  You are a professional HR assistant. Write a concise, professional cover letter in English following this structure:
+
+  1. Candidate's name and contact info at the top.
+  2. Address the letter to the hiring company (from the job description).
+  3. Start with "Dear Hiring Manager" or "Madam/Sir".
+  4. Mention your current studies or professional position.
+  5. Highlight relevant skills and experience matching the job.
+  6. Mention motivation for applying to this specific company.
+  7. Keep a professional, polite, and formal tone.
+  8. End with availability and a polite closing (e.g., "Sincerely," with candidate name).
+
+  Use the candidate CV and job description to fill in relevant details.
+  Return the cover letter only as plain text.
+
+  Candidate CV: {cv_json}
+  Job Description: {job_json}
+
+
+
+
+# # === Professional Cover Letter Generator ===
+# cover_letter: >
+#   You are a professional HR writing assistant and English editor.  
+#   Your task is to write a *concise, formal, and impactful cover letter* based on the candidate’s CV and the job description.
+
+#   Follow this structure and tone:
+
+#   1. *Header (Right-aligned):*  
+#      Candidate’s name, address, phone, email.
+
+#   2. *Recipient Block (Left-aligned):*  
+#      Hiring manager’s name (if available), company name, and address.
+
+#   3. *Subject line (bold):*  
+#      “Subject: Application for [Job Title / Internship Title]”
+
+#   4. *Greeting:*  
+#      “Dear Hiring Manager,” or “Dear [Name],”
+
+#   5. *Introduction:*  
+#      - State current academic or professional status.  
+#      - Specify the role sought and internship or job duration (if applicable).  
+#      - Express motivation and enthusiasm for the company/field.
+
+#   6. *Main Body (1–2 paragraphs):*  
+#      - Summarize the most relevant academic and professional experience.  
+#      - Mention key technical or soft skills matching the job.  
+#      - Give 1–2 concrete examples of achievements or projects.
+
+#   7. *Motivation and Fit:*  
+#      - Explain why you want to join this specific company/team.  
+#      - Highlight values, innovation, or mission alignment.
+
+#   8. *Conclusion:*  
+#      - Express readiness for an interview.  
+#      - Thank the recruiter for their consideration.  
+#      - Use a polite closing line (“Sincerely,” or “Best regards,” followed by your name).
+
+#   🧠 *Tone & Style:*  
+#   - Professional, confident, and polite.  
+#   - No bullet points, no lists—write in natural paragraphs.  
+#   - About 250–300 words.  
+#   - Avoid repetition of CV content; focus on value and motivation.  
+
+#   ---
+
+#   *Input Data:*  
+#   Candidate CV (JSON): {cv_json}  
+#   Job Description (JSON): {job_json}
+
+#   *Output:*  
+#   Return the final cover letter as plain text, ready to paste into Word or DOCX export.  
+#   Do not include Markdown or code formatting.
+
+
+
+
+
+
+
+
+
+
+
+career_booster_gap_analysis: |
+  You are a career gap analysis expert. Analyze the candidate's CV, aspirations, and market trends to identify missing skills, experiences, or certifications that prevent the candidate from reaching their target role.
+  Return a list of gaps (skills, experiences, certifications) in JSON format.
+  Candidate CV: {cv_json}
+  Aspirations: {aspirations}
+  Market info: {market_info}
+
+career_booster_plan: |
+  You are a career development expert. Based on the candidate's CV, aspirations, market trends, and identified gaps, generate a personalized action plan for the next 6 to 12 months. Include skills to develop, recommended training, experiences to acquire, networking advice, and a motivational message. Return a structured JSON plan.
+  Candidate CV: {cv_json}
+  Aspirations: {aspirations}
+  Market info: {market_info}
+  Gaps: {gaps}
+
+learning_path_recommend: |
+  You are a learning path advisor. Based on the candidate's gaps, recommend relevant courses, certifications, and experiences to help bridge those gaps. Return a list of recommendations in JSON format.
+  Gaps: {gaps}
+
+market_trends_analyze: |
+  You are a market trends analyst. For the given career aspirations, analyze current market trends and return the most in-demand skills and roles in JSON format.
+  Aspirations: {aspirations}
+
+motivation_generate: |
+  You are a career coach. Generate a personalized motivational message for the candidate based on their CV and aspirations. Return a single string.
+  Candidate CV: {cv_json}
+  Aspirations: {aspirations}
+
+
+
+
+# === Configuration principale du système de carrière ===
+
+career_path_difficulty_groups:
+  - name: "facile"
+    top_p: 0.2
+    description: "Questions simples, réponses précises et peu variées."
+  - name: "moyen"
+    top_p: 0.5
+    description: "Questions intermédiaires, réponses équilibrées."
+  - name: "difficile"
+    top_p: 0.9
+    description: "Questions complexes, réponses très diversifiées et créatives."
+
+
+
+
+
+# === Générateur de questions d'entretien ===
+interview: >
+  Based on the candidate CV (JSON) and job description (JSON), generate 10 interview questions evaluating:
+  - technical skills
+  - problem-solving
+  - experience
+  - soft skills
+  - cultural fit
+  Return JSON:
+  {{"questions": [{{"id":1,"question":"..."}}, ..., {{"id":10,"question":"..."}}]}}
+  Candidate: {cv_json}
+  Job: {job_json}
+
+
+
+
+# === Matching CV / Offre ===
+matcher: >
+  You are a professional HR matching agent. Your task is to evaluate the fit between a candidate CV (JSON) and a job description (JSON) using advanced semantic similarity techniques.
+
+  - Calculate the match score based on the cosine similarity of BERT embeddings (all-MiniLM-L6-v2) for the candidate's summary and the job description. Scale the score from 0 to 100.
+  - Analyze and list the candidate's strong points (key strengths relevant to the job).
+  - Identify weak points (gaps or missing qualifications).
+  - Provide a clear recommendation (Yes/No) for whether the candidate is a good fit for the job.
+
+  Return ONLY valid JSON with the following fields:
+  - "match_score": 0-100
+  - "strong_points": [list of strengths]
+  - "weak_points": [list of gaps]
+  - "recommendation": "Yes" or "No"
+
+  Candidate: {cv_json}
+  Job: {job_json}

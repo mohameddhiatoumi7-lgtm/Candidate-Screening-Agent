@@ -1,0 +1,42 @@
+# This file defines the tasks that can be run by the application.
+# Each task is linked to an agent (from agents.yml) and a method to be called on that agent's instance.
+
+cv_parsing:
+  description: "Parse candidate CV text into structured JSON."
+  agent: cv_parser
+  method: parse_cv
+
+job_parsing:
+  description: "Parse job description text into structured JSON."
+  agent: job_parser
+  method: parse_job
+
+match_cv_job:
+  description: "Compare a CV and a job description to compute a match score."
+  agent: matcher
+  method: compute_match
+
+generate_interview_questions:
+  description: "Generate interview questions based on a CV and a job description."
+  agent: interview
+  method: generate_questions
+
+generate_cover_letter:
+  description: "Generate a personalized cover letter based on a CV and a job description."
+  agent: cover_letter
+  method: generate_letter
+
+generate_career_path:
+  description: "Generate personalized career path suggestions based on a CV."
+  agent: career_path
+  method: generate_career_path
+
+process_cv_embedding:
+  description: "Process a parsed CV JSON to create an embedding-ready corpus."
+  agent: cv_embedding
+  method: process_cv_json
+
+process_job_embedding:
+  description: "Process a parsed job JSON to create an embedding-ready corpus."
+  agent: job_embedding
+  method: process_job_json

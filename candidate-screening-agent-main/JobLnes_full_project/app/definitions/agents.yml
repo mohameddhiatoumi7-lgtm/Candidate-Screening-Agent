@@ -1,0 +1,34 @@
+# This file defines the agents used in the application.
+# The factory will use this to instantiate the correct agent class with the specified model.
+
+cv_parser:
+  class: CVParserAgent
+  model: gemini-2.5-pro
+
+job_parser:
+  class: JobParserAgent
+  model: gemini-2.5-pro
+
+matcher:
+  class: MatcherAgent
+  model: gemini-2.5-pro
+
+interview:
+  class: InterviewAgent
+  model: gemini-2.5-pro
+
+cover_letter:
+  class: CoverLetterAgent
+  model: gemini-2.5-pro
+
+career_path:
+  class: CareerPathAgent
+  model: gemini-2.5-pro
+
+cv_embedding:
+  class: CvEmbeddingAgent
+  model: gemini-2.5-pro
+
+job_embedding:
+  class: JobEmbeddingAgent
+  model: gemini-2.5-pro
